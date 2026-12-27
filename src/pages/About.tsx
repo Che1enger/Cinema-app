@@ -19,7 +19,7 @@ function Popcorn() {
         setKernels(now => [...now, ...next].slice(-KERNELS * 5));
     };
     return (
-        <button type="button" className="popcorn" aria-label="Pop the popcorn" onClick={pop}>
+        <button type="button" className="key popcorn" aria-label="Pop the popcorn" onClick={pop}>
             {kernels.map(({ id, style }) => (
                 <i key={id} style={style} onAnimationEnd={() => setKernels(now => now.filter(kernel => kernel.id !== id))} />
             ))}
@@ -29,9 +29,9 @@ function Popcorn() {
 }
 
 export const About = () => (
-    <div className="page">
+    <div className="page about-page">
         <title>About us – Cinema</title>
-        <h1 className="page__title">About us</h1>
+        <h1>About us</h1>
         <div className="about">
             <div className="about__text">
                 <p>Welcome to Cinema! Here you can enjoy the best films in a cozy and comfortable atmosphere.</p>

@@ -63,6 +63,7 @@ export function buyTickets(session: string, seats: { seat: SeatId; price: number
     set({ tickets: [...tickets, ...state.tickets] });
     return tickets;
 }
+export const restoreTicket = (ticket: Ticket) => set({ tickets: [ticket, ...state.tickets] });
 export const returnTicket = (code: string) => set({ tickets: state.tickets.filter(ticket => ticket.code !== code) });
 
 export const setCount = (key: string, count: number) => {
@@ -74,4 +75,5 @@ export function placeOrder(total: number): Order {
     set({ orders: [order, ...state.orders], cart: {} });
     return order;
 }
+export const restoreOrder = (order: Order) => set({ orders: [order, ...state.orders] });
 export const cancelOrder = (code: string) => set({ orders: state.orders.filter(order => order.code !== code) });

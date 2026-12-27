@@ -4,8 +4,10 @@ export interface Toast {
     id: number;
     kind: 'success' | 'error';
     text: string;
+    /** Кнопка «Undo» рядом с текстом. */
+    undo?: () => void;
 }
-export const TOAST_TIME = 3500;
+const TOAST_TIME = 4000;
 
 let toasts: Toast[] = [];
 let lastId = 0;
@@ -22,8 +24,8 @@ const subscribe = (listener: () => void) => {
 export const useToasts = () => useSyncExternalStore(subscribe, () => toasts);
 export const closeToast = (id: number) => set(toasts.filter(toast => toast.id !== id));
 
-export function showToast(kind: Toast['kind'], text: string) {
+export function showToast(kind: Toast['kind'], text: string, undo?: () => void) {
     const id = ++lastId;
-    set([...toasts.filter(toast => toast.text !== text), { id, kind, text }].slice(-3));
+    set([...toasts.filter(toast => toast.text !== text), { id, kind, text, undo }].slice(-2));
     setTimeout(() => closeToast(id), TOAST_TIME);
 }

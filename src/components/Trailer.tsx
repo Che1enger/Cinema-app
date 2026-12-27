@@ -1,28 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { Film } from '../data/films.ts';
 import { Icon } from './Icon.tsx';
-
-function TrailerDialog({ film, onClose }: { film: Film; onClose: () => void }) {
-    const dialog = useRef<HTMLDialogElement>(null);
-    useEffect(() => {
-        if (!dialog.current!.open) dialog.current!.showModal();
-    }, []);
-    return (
-        <dialog ref={dialog} className="trailer-dialog" aria-label={`${film.title}, trailer`} onClose={onClose} onClick={event => event.target === dialog.current && dialog.current.close()}>
-            <video src={film.trailer} poster={film.art} controls autoPlay playsInline />
-            <button type="button" className="trailer-dialog__close" aria-label="Close" onClick={() => dialog.current!.close()}>
-                <Icon name="close" />
-            </button>
-        </dialog>
-    );
-}
+import { Sheet } from './Sheet.tsx';
 
 /** Трейлер лежит на сайте — открываем здесь. Если его нет, ищем официальный на YouTube. */
 export function TrailerButton({ film }: { film: Film }) {
     const [open, setOpen] = useState(false);
     const content = (
         <>
-            Trailer <Icon name="trailer" />
+            <Icon name="trailer" /> Trailer
         </>
     );
     if (!film.trailer) {
@@ -38,7 +24,11 @@ export function TrailerButton({ film }: { film: Film }) {
             <button type="button" className="button trailer" aria-label={`${film.title}: trailer`} onClick={() => setOpen(true)}>
                 {content}
             </button>
-            {open && <TrailerDialog film={film} onClose={() => setOpen(false)} />}
+            {open && (
+                <Sheet title={film.title} onClose={() => setOpen(false)}>
+                    <video className="trailer-video" src={film.trailer} poster={film.art} controls autoPlay playsInline />
+                </Sheet>
+            )}
         </>
     );
 }

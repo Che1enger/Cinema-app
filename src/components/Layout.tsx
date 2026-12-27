@@ -1,20 +1,27 @@
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
+import { Link, NavLink, Outlet, ScrollRestoration, useMatch } from 'react-router';
 import { useStore } from '../lib/store.ts';
-import { TOAST_TIME, closeToast, useToasts } from '../lib/toast.ts';
+import { closeToast, useToasts } from '../lib/toast.ts';
 import { Icon } from './Icon.tsx';
 
-const PAGES = [['/', 'Playbill'], ['/market', 'Market'], ['/about', 'About us']];
+const PAGES = [['/', 'Playbill', 'trailer'], ['/market', 'Market', 'cart'], ['/tickets', 'Tickets', 'ticket'], ['/about', 'About us', 'info']];
 
 function Toaster() {
     return (
         <div className="toasts" role="status">
-            {useToasts().map(({ id, kind, text }) => (
-                <div key={id} className={`toast toast--${kind}`} style={{ '--time': `${TOAST_TIME}ms` }}>
-                    <Icon name={kind === 'success' ? 'check' : 'close'} />
+            {useToasts().map(({ id, kind, text, undo }) => (
+                <div key={id} className={`toast toast--${kind}`}>
                     {text}
-                    <button type="button" aria-label="Close" onClick={() => closeToast(id)}>
-                        <Icon name="close" />
-                    </button>
+                    {undo && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                undo();
+                                closeToast(id);
+                            }}
+                        >
+                            Undo
+                        </button>
+                    )}
                 </div>
             ))}
         </div>
@@ -23,24 +30,28 @@ function Toaster() {
 
 export function Layout() {
     const { tickets, orders } = useStore();
+    const booking = useMatch('/ticket/:session');
     const count = tickets.length + orders.length;
     return (
-        <>
+        <div className={booking ? 'app is-booking' : 'app'}>
             <header className="header">
                 <Link to="/" className="logo" aria-label="Cinema, home page">
-                    C<span>I</span>NEMA
+                    C<i className="key" />NEMA
                 </Link>
+                {/* Меню — ряд кресел: чёрные свободны, жёлтое занято вами. На телефоне оно внизу, под большим пальцем. */}
                 <nav className="menu" aria-label="Pages">
-                    {PAGES.map(([path, label]) => (
-                        <NavLink key={path} to={path}>
+                    {PAGES.map(([path, label, icon]) => (
+                        <NavLink key={path} to={path} viewTransition className="key menu__item">
+                            <Icon name={icon} />
                             {label}
+                            {path === '/tickets' && count > 0 && (
+                                <span key={count} aria-label={`${count} saved`}>
+                                    {count}
+                                </span>
+                            )}
                         </NavLink>
                     ))}
                 </nav>
-                <NavLink to="/tickets" className="header__user" aria-label={`My tickets: ${count}`}>
-                    <Icon name="user" />
-                    {count > 0 && <span key={count}>{count}</span>}
-                </NavLink>
             </header>
             <main>
                 <Outlet />
@@ -53,6 +64,6 @@ export function Layout() {
             </footer>
             <Toaster />
             <ScrollRestoration />
-        </>
+        </div>
     );
 }

@@ -1,27 +1,40 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { Facts } from '../components/Facts.tsx';
 import { Hall } from '../components/Hall.tsx';
 import type { SeatState } from '../components/Hall.tsx';
 import { Icon } from '../components/Icon.tsx';
+import { Screen } from '../components/Screen.tsx';
+import { Sheet } from '../components/Sheet.tsx';
 import { Ticket } from '../components/Ticket.tsx';
 import { FilmMedia } from '../components/Trailer.tsx';
-import { ROWS, hasStarted, isVip, parseSeat, priceOf, seatsIn, sessionById, takenSeats } from '../data/schedule.ts';
+import { ROWS, bestSeats, hasStarted, isVip, parseSeat, priceOf, ranges, seatsIn, sessionById, takenSeats } from '../data/schedule.ts';
 import type { SeatId, Session } from '../data/schedule.ts';
 import { buyTickets, useStore } from '../lib/store.ts';
 import type { Ticket as Bought } from '../lib/store.ts';
-import { dayMonth, weekdayLong } from '../lib/time.ts';
+import { dayMonth, weekday } from '../lib/time.ts';
 import { showToast } from '../lib/toast.ts';
 import { NotFound } from './NotFound.tsx';
 
 const MAX_SEATS = 6;
-const TEAR_TIME = 1100;
+
+/** Ряд и места для билета. Длинный список не влезет на телефон рядом с кнопкой, тогда показываем количество. */
+function describe(chosen: SeatId[]): [row: string, seat: string] {
+    const seats = chosen.map(parseSeat);
+    const rows = [...new Set(seats.map(([row]) => row))];
+    if (!rows.length) return ['–', '–'];
+    const row = ranges(rows);
+    const seat = rows.length > 1 ? '' : ranges(seats.map(([, number]) => number));
+    return [row.length > 5 ? `${rows.length} rows` : row, !seat || seat.length > 7 ? `${seats.length} seats` : seat];
+}
 
 function BookingForm({ session }: { session: Session }) {
     const { tickets } = useStore();
+    const navigate = useNavigate();
     const [chosen, setChosen] = useState<SeatId[]>([]);
     const [looking, setLooking] = useState<SeatId | null>(null);
-    const [torn, setTorn] = useState<Bought | null>(null);
-    const scroller = useRef<HTMLDivElement>(null);
+    const [target, setTarget] = useState<SeatId | null>(null);
+    const [bought, setBought] = useState<Bought[]>([]);
 
     const states = useMemo(() => {
         const map = new Map<SeatId, SeatState>();
@@ -32,119 +45,112 @@ function BookingForm({ session }: { session: Session }) {
     }, [session, chosen, tickets]);
     const prices = useMemo(() => ({ regular: priceOf(session), vip: priceOf(session, true) }), [session]);
     const priceFor = (id: SeatId) => (isVip(parseSeat(id)[0]) ? prices.vip : prices.regular);
-
-    // На телефоне зал шире экрана: начинаем с середины, там лучшие места.
-    useEffect(() => {
-        const box = scroller.current!;
-        box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
-    }, []);
+    const total = chosen.reduce((sum, id) => sum + priceFor(id), 0);
 
     const latest = useRef({ states, chosen });
     latest.current = { states, chosen };
     const toggle = useCallback((id: SeatId) => {
         const { states: now, chosen: seats } = latest.current;
         const state = now.get(id);
-        if (state === 'taken') showToast('error', 'This seat is taken');
-        else if (state === 'own') showToast('error', 'You already have a ticket for this seat');
-        else if (state === 'chosen') setChosen(seats.filter(seat => seat !== id));
-        else if (seats.length >= MAX_SEATS) showToast('error', `You can choose up to ${MAX_SEATS} seats`);
-        else setChosen([...seats, id]);
+        if (state === 'taken') return showToast('error', 'This seat is taken');
+        if (state === 'own') return showToast('error', 'You already have a ticket for this seat');
+        if (state !== 'chosen' && seats.length >= MAX_SEATS) return showToast('error', `You can choose up to ${MAX_SEATS} seats`);
+        navigator.vibrate?.(8);
+        setLooking(id);
+        setChosen(state === 'chosen' ? seats.filter(seat => seat !== id) : [...seats, id]);
     }, []);
 
-    const buy = () => {
-        if (!chosen.length) {
-            showToast('error', 'Choose a seat first');
-            return;
-        }
-        if (hasStarted(session)) {
-            showToast('error', 'This session has already started');
-            return;
-        }
-        const bought = buyTickets(session.id, chosen.map(seat => ({ seat, price: priceFor(seat) })));
-        showToast('success', bought.length > 1 ? `${bought.length} tickets purchased!` : 'Ticket purchased!');
-        setTorn(bought.at(-1)!);
-        setChosen([]);
-        setTimeout(() => setTorn(null), TEAR_TIME);
+    const chooseBest = (count: number) => {
+        const seats = bestSeats(id => states.get(id) === 'taken' || states.get(id) === 'own', count);
+        if (!seats.length) return showToast('error', `No ${count} free seats together`);
+        const middle = seats[Math.floor(count / 2)];
+        setChosen(seats);
+        setLooking(middle);
+        setTarget(middle);
     };
+
+    const buy = () => {
+        if (!chosen.length) return showToast('error', 'Choose a seat first');
+        if (hasStarted(session)) return showToast('error', 'This session has already started');
+        setBought(buyTickets(session.id, chosen.map(seat => ({ seat, price: priceFor(seat) }))));
+        setChosen([]);
+        setLooking(null);
+    };
+    // Возвращаемся туда, откуда пришли. Если страницу открыли по ссылке — к фильму.
+    const back = () => (history.state?.idx > 0 ? navigate(-1) : navigate(`/film/${session.film.id}?day=${session.day}`));
 
     const view = looking ?? chosen.at(-1) ?? null;
     const [viewRow, viewSeat] = view ? parseSeat(view) : [4, 11.5];
-    const side = view ? (viewSeat - 0.5) / seatsIn(viewRow) - 0.5 : 0;
-    const shown = torn?.seat ?? chosen.at(-1);
-    const [row, seat] = shown ? parseSeat(shown) : [];
-    const total = chosen.reduce((sum, id) => sum + priceFor(id), 0);
+    const [row, seat] = describe(chosen);
     const own = tickets.some(ticket => ticket.session === session.id);
 
     return (
-        <div className="page booking" style={{ '--glow': session.film.glow }}>
+        <div className="page booking">
             <title>{`${session.film.title}, ${session.time} – Cinema`}</title>
-            <div className="booking__hall">
+            <div className="booking__top">
                 <header className="booking__head">
-                    <h1>
-                        <Link to={`/film/${session.film.id}?day=${session.day}`}>{session.film.title}</Link>
-                    </h1>
-                    <p>
-                        {weekdayLong(session.day)}, {dayMonth(session.day)}, {session.time}. {session.cinema}, screen {session.screen}. {session.language}
-                        {session.subtitles !== 'None' && `, ${session.subtitles} subtitles`}.
-                    </p>
+                    <button type="button" className="key" aria-label="Back" onClick={back}>
+                        <Icon name="left" />
+                    </button>
+                    <div>
+                        <h1>
+                            <Link to={`/film/${session.film.id}?day=${session.day}`}>{session.film.title}</Link>
+                        </h1>
+                        <p>
+                            {weekday(session.day)} {dayMonth(session.day)}, {session.time}. {session.cinema}, {session.language}
+                            {session.subtitles !== 'None' && ` with ${session.subtitles} subtitles`}
+                        </p>
+                    </div>
                 </header>
-                <div className="screen" style={{ '--side': side * 2, '--far': view ? (viewRow - 1) / (ROWS - 1) : 0.4 }}>
-                    <div className="screen__picture">
-                        <FilmMedia film={session.film} />
-                    </div>
-                </div>
-                <p className="hint">{view ? `The view from row ${viewRow}, seat ${viewSeat}` : `Choose up to ${MAX_SEATS} seats`}</p>
-                <div ref={scroller} className="booking__scroll">
-                    <Hall states={states} prices={prices} onToggle={toggle} onLook={setLooking} />
-                </div>
-                <ul className="legend">
-                    <li><i className="seat" /> Free</li>
-                    <li><i className="seat is-chosen" /> Your choice</li>
-                    <li><i className="seat is-taken" /> Taken</li>
-                    {own && <li><i className="seat is-own" /> Your ticket</li>}
-                </ul>
-            </div>
-            <aside className="booking__side">
-                <dl className="card price">
-                    <div>
-                        <i className="seat" />
-                        <dt>Regular</dt>
-                        <dd>{prices.regular}€</dd>
-                    </div>
-                    <div>
-                        <i className="seat seat--vip" />
-                        <dt>Vip</dt>
-                        <dd>{prices.vip}€</dd>
-                    </div>
-                </dl>
-                <div className={torn ? 'stack is-torn' : 'stack'} data-count={Math.min(chosen.length, 3)}>
-                    <Ticket session={session} row={row} seat={seat} price={shown && priceFor(shown)} code={torn?.code ?? null} />
-                </div>
-                {chosen.length > 0 && (
-                    <ul className="chosen" aria-label="Chosen seats">
-                        {chosen.map(id => {
-                            const [r, s] = parseSeat(id);
-                            return (
-                                <li key={id}>
-                                    <button type="button" aria-label={`Remove row ${r}, seat ${s}`} onClick={() => toggle(id)}>
-                                        {r}/{s} <Icon name="close" />
-                                    </button>
-                                </li>
-                            );
-                        })}
+                <Screen side={((viewSeat - 0.5) / seatsIn(viewRow)) * 2 - 1} far={(viewRow - 1) / (ROWS - 1)}>
+                    <FilmMedia film={session.film} />
+                </Screen>
+                <div className="booking__help">
+                    <ul className="legend">
+                        <li><i className="key" /> Regular {prices.regular}€</li>
+                        <li><i className="key key--vip" /> VIP {prices.vip}€</li>
+                        <li><i className="key is-taken" /> Taken</li>
+                        {own && <li><i className="key is-own" /> Yours</li>}
                     </ul>
-                )}
-                <button type="button" className="button booking__buy" onClick={buy}>
-                    {chosen.length > 1 ? `Buy ${chosen.length} tickets` : 'Buy ticket'}
-                    {total > 0 && <b>{total}€</b>}
-                    <Icon name="cart" />
+                    <div className="best" role="group" aria-label="Find the best seats">
+                        <span>Best seats for</span>
+                        {[1, 2, 3, 4].map(count => (
+                            <button key={count} type="button" className="key key--glass" aria-label={`${count}`} onClick={() => chooseBest(count)}>
+                                {count}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </div>
+            <Hall states={states} prices={prices} target={target} onToggle={toggle} onLook={setLooking} hint={view ? `The view from row ${viewRow}, seat ${viewSeat}` : `Choose up to ${MAX_SEATS} seats`} />
+            <div className="pass">
+                <Facts items={[['Row', row], ['Seat', seat], ['Price', `${total || prices.regular}€`], ['Screen', session.screen], ['Time', session.time]]} />
+                <button type="button" className="button" onClick={buy}>
+                    <span>
+                        Buy {chosen.length > 1 ? chosen.length : ''}
+                        <span className="pass__word"> {chosen.length > 1 ? 'tickets' : 'ticket'}</span>
+                    </span>
                 </button>
-                {own && (
-                    <Link to="/tickets" className="text-link">
-                        My tickets
-                    </Link>
-                )}
-            </aside>
+            </div>
+            {bought.length > 0 && (
+                <Sheet title={bought.length > 1 ? `${bought.length} tickets purchased!` : 'Ticket purchased!'} onClose={() => setBought([])}>
+                    <ul className="strip">
+                        {bought.map(ticket => (
+                            <li key={ticket.code}>
+                                <Ticket ticket={ticket} session={session} />
+                            </li>
+                        ))}
+                    </ul>
+                    <div className="sheet__actions">
+                        <Link to="/market" className="button button--glass">
+                            Add snacks
+                        </Link>
+                        <Link to="/tickets" className="button button--sun">
+                            My tickets
+                        </Link>
+                    </div>
+                </Sheet>
+            )}
         </div>
     );
 }

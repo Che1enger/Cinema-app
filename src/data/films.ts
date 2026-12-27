@@ -8,8 +8,6 @@ export interface Film {
     rating: number;
     age: string;
     art: string;
-    /** Цвет, которым экран подсвечивает зал. */
-    glow: string;
     /** Два фрагмента рисунка для галереи: точка, на которую смотрим, в процентах. */
     details: [x: number, y: number][];
     /** Язык и субтитры: сеансы чередуются. */
@@ -28,7 +26,6 @@ export const FILMS: Film[] = [
         rating: 8,
         age: '14+',
         art: '/art/john-wick-4.svg',
-        glow: '#ff5a3c',
         details: [[50, 62], [16, 46]],
         versions: [['English', 'Estonian'], ['English', 'None']],
         trailer: '/video/john-wick-4.mp4',
@@ -43,7 +40,6 @@ export const FILMS: Film[] = [
         rating: 8,
         age: '12+',
         art: '/art/guardians-3.svg',
-        glow: '#c26bff',
         details: [[52, 50], [92, 18]],
         versions: [['English', 'Estonian'], ['English', 'None'], ['Estonian', 'None']],
     },
@@ -57,7 +53,6 @@ export const FILMS: Film[] = [
         rating: 7,
         age: '6+',
         art: '/art/super-mario.svg',
-        glow: '#6fd0ff',
         details: [[34, 36], [70, 78]],
         versions: [['Estonian', 'None'], ['English', 'Estonian']],
     },
@@ -71,7 +66,6 @@ export const FILMS: Film[] = [
         rating: 8,
         age: '12+',
         art: '/art/suzume.svg',
-        glow: '#ff9fc4',
         details: [[50, 52], [74, 84]],
         versions: [['Japanese', 'English'], ['Japanese', 'Estonian']],
     },

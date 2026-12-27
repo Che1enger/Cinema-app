@@ -9,13 +9,13 @@ const SLIDE_TIME = 10_000;
 function offers() {
     const days = playbillDays();
     return [
-        { color: 'yellow', title: `${PRICES.tuesday}€ on Tuesdays`, text: 'Every regular seat, any film, all day.', to: `/?day=${days.find(isTuesday)}`, action: 'Choose Tuesday' },
-        { color: 'red', title: 'Popcorn + cola = −1€', text: 'Take them together, in any size.', to: '/market', action: 'Open the market' },
-        { color: 'blue', title: `${PRICES.morning}€ before noon`, text: 'Regular seats for every morning film.', to: `/?day=${addDays(days[0], 1)}`, action: 'See tomorrow' },
+        { color: 'sun', title: `${PRICES.tuesday}€ on Tuesdays`, text: 'Every regular seat, any film.', to: `/?day=${days.find(isTuesday)}`, action: 'Choose Tuesday' },
+        { color: 'vip', title: 'Popcorn + cola = −1€', text: 'Take them together, in any size.', to: '/market', action: 'Open the market' },
+        { color: 'paper', title: `${PRICES.morning}€ before noon`, text: 'Regular seats, every morning film.', to: `/?day=${addDays(days[0], 1)}`, action: 'See tomorrow' },
     ];
 }
 
-/** Лента SALE из старого приложения: теперь она едет, а у каждой распродажи есть смысл. */
+/** Лента SALE из старого приложения идёт на экране зала. */
 export function SaleBanner() {
     const [slides] = useState(offers);
     const [current, setCurrent] = useState(0);
@@ -32,27 +32,29 @@ export function SaleBanner() {
         <section
             className={paused ? 'sale is-paused' : 'sale'}
             aria-label="Offers"
-            onPointerEnter={() => setHeld(true)}
+            onPointerEnter={event => event.pointerType === 'mouse' && setHeld(true)}
             onPointerLeave={() => setHeld(false)}
             onFocus={() => setHeld(true)}
             onBlur={() => setHeld(false)}
         >
-            {slides.map(({ color, title, text, to, action }, i) => (
-                <div key={color} className={`sale__slide sale__slide--${color}`} inert={i !== current}>
-                    <div className="tape" aria-hidden="true">
-                        {Array.from({ length: 23 }, (_, row) => (
-                            <p key={row}>{'SALE/'.repeat(48)}</p>
-                        ))}
+            <div className="sale__screen">
+                {slides.map(({ color, title, text, to, action }, i) => (
+                    <div key={color} className={`sale__slide sale__slide--${color}`} inert={i !== current}>
+                        <div className="tape" aria-hidden="true">
+                            {Array.from({ length: 23 }, (_, row) => (
+                                <p key={row}>{'SALE/'.repeat(48)}</p>
+                            ))}
+                        </div>
+                        <div className="sale__card">
+                            <h2>{title}</h2>
+                            <p>{text}</p>
+                            <Link to={to} className="button" preventScrollReset={to !== '/market'}>
+                                {action}
+                            </Link>
+                        </div>
                     </div>
-                    <div className="sale__card">
-                        <h2>{title}</h2>
-                        <p>{text}</p>
-                        <Link to={to} className="button">
-                            {action}
-                        </Link>
-                    </div>
-                </div>
-            ))}
+                ))}
+            </div>
             <div className="sale__dots">
                 {slides.map(({ title }, i) => (
                     <button key={title} type="button" aria-label={title} aria-pressed={i === current} onClick={() => setCurrent(i)} />

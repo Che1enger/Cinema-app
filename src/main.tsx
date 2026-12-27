@@ -1,5 +1,7 @@
-import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
 import './styles/base.css';
+import './styles/shell.css';
 import './styles/playbill.css';
 import './styles/film.css';
 import './styles/ticket.css';
@@ -38,3 +40,6 @@ createRoot(document.getElementById('root')!).render(
         <RouterProvider router={router} />
     </StrictMode>,
 );
+
+// Билеты должны открываться и без интернета, у входа в зал.
+if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js').catch(() => {});

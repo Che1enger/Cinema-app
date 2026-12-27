@@ -1,0 +1,372 @@
+.app {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
+main {
+    flex: 1;
+    min-width: 0;
+    overflow-x: clip;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.18s;
+}
+
+::view-transition-group(poster) {
+    animation-duration: 0.38s;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.header {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    height: var(--header);
+    padding: 0 max(var(--gutter), (100% - 1304px) / 2);
+    background: var(--floor);
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-decoration: none;
+}
+
+/* Цветная I осталась от старого логотипа, теперь это кресло */
+.logo .key {
+    --face: var(--sun);
+    --edge: #c98f00;
+    --light: rgba(255, 255, 255, 0.5);
+    width: 0.32em;
+    height: 0.8em;
+    margin: 0 0.07em 0 0.05em;
+    border-radius: 4px;
+}
+
+.menu {
+    display: flex;
+    gap: 7px;
+}
+
+.menu__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 3px 18px 7px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+
+.menu__item .icon {
+    display: none;
+}
+
+.menu__item span {
+    min-width: 22px;
+    margin-left: 8px;
+    padding: 0 6px;
+    border-radius: 7px;
+    background: var(--sun);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 0.84rem;
+    font-weight: 700;
+    line-height: 22px;
+    text-align: center;
+    animation: pop 0.4s var(--ease);
+}
+
+.menu__item.active span {
+    background: var(--ink);
+    color: var(--sun);
+}
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 32px;
+    width: min(1304px, 100% - 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 20px 0 28px;
+    border-top: 2px solid var(--outline);
+    font-size: 0.9rem;
+}
+
+/* Сообщения */
+.toasts {
+    position: fixed;
+    z-index: 20;
+    top: calc(var(--safe-top) + var(--header) + 10px);
+    left: 50%;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    translate: -50% 0;
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 48px;
+    padding: 6px 18px;
+    border-radius: 12px;
+    background: var(--sun);
+    box-shadow: 0 10px 30px rgba(60, 14, 0, 0.45);
+    font-weight: 650;
+    line-height: 1.25;
+    pointer-events: auto;
+    animation: toast 0.3s var(--ease);
+}
+
+.toast--error {
+    background: var(--vip);
+    color: #fff;
+}
+
+.toast button {
+    min-height: 44px;
+    margin: -6px -8px -6px 0;
+    padding: 0 8px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@keyframes toast {
+    from {
+        opacity: 0;
+        translate: 0 -20px;
+    }
+}
+
+/* Окно, на телефоне — лист снизу */
+.sheet {
+    width: fit-content;
+    min-width: min(460px, 100%);
+    max-width: min(912px, 100% - 32px);
+    max-height: min(92dvh, 860px);
+    padding: 0;
+    overflow: hidden auto;
+    border: 0;
+    border-radius: 26px;
+    background: #1f1b19;
+    color: var(--white);
+    overscroll-behavior: contain;
+}
+
+.sheet[open] {
+    animation: sheet 0.35s var(--ease);
+}
+
+.sheet::backdrop {
+    background: rgba(30, 8, 0, 0.66);
+    animation: fade 0.25s;
+}
+
+.sheet__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 18px 22px 22px;
+}
+
+.sheet__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    touch-action: none;
+}
+
+.sheet__head .key {
+    --face: #3a3431;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding-bottom: 3px;
+}
+
+.sheet :focus-visible {
+    outline-color: var(--sun);
+}
+
+.sheet__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    position: sticky;
+    bottom: 0;
+    margin: 0 -22px -22px;
+    padding: 12px 22px 22px;
+    background: #1f1b19;
+}
+
+.sheet:has(video) {
+    width: 100%;
+}
+
+.sheet .receipt {
+    justify-self: center;
+}
+
+.trailer-video {
+    width: 100%;
+    background: #000;
+    aspect-ratio: 1280 / 550;
+}
+
+@keyframes sheet {
+    from {
+        opacity: 0;
+        translate: 0 40px;
+    }
+}
+
+@keyframes fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@media (max-width: 760px) {
+    .app:not(.is-booking) {
+        padding-bottom: calc(76px + var(--safe-bottom));
+    }
+
+    .header {
+        position: static;
+        height: auto;
+        padding-block: calc(var(--safe-top) + 4px) 0;
+    }
+
+    .logo {
+        font-size: 1.5rem;
+    }
+
+    /* Меню внизу, под большим пальцем */
+    .menu {
+        position: fixed;
+        z-index: 10;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        padding: 8px max(10px, env(safe-area-inset-right)) calc(8px + var(--safe-bottom)) max(10px, env(safe-area-inset-left));
+        background: var(--floor);
+        box-shadow: 0 -2px 0 var(--outline);
+        view-transition-name: menu;
+    }
+
+    .menu__item {
+        flex-direction: column;
+        gap: 2px;
+        min-height: 58px;
+        padding: 4px 2px 8px;
+        font-size: 0.78rem;
+        line-height: 1.2;
+    }
+
+    .menu__item .icon {
+        display: block;
+        font-size: 1.3rem;
+    }
+
+    .menu__item span {
+        position: absolute;
+        top: -4px;
+        right: 8px;
+        box-shadow: 0 0 0 2.5px var(--floor);
+    }
+
+    .footer {
+        padding: 16px 0 20px;
+    }
+
+    /* На выборе места ничего не отвлекает: только зал и билет */
+    .is-booking :is(.header, .footer) {
+        display: none;
+    }
+
+    .sheet {
+        width: 100%;
+        max-width: none;
+        max-height: 92dvh;
+        margin: auto 0 0;
+        border-radius: 26px 26px 0 0;
+        transition: translate 0.15s;
+    }
+
+    .sheet[open] {
+        animation-name: sheet-up;
+    }
+
+    .sheet__body {
+        padding: 10px 14px calc(14px + var(--safe-bottom));
+    }
+
+    .sheet__actions {
+        margin: 0 -14px calc(-14px - var(--safe-bottom));
+        padding: 4px 14px calc(14px + var(--safe-bottom));
+    }
+
+    .sheet__head {
+        position: relative;
+        padding-top: 14px;
+    }
+
+    .sheet__head::before {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 44px;
+        height: 5px;
+        border-radius: 3px;
+        background: #6b615c;
+        content: '';
+        translate: -50% 0;
+    }
+}
+
+@media (max-height: 500px) and (min-width: 761px) {
+    .header {
+        position: static;
+        height: 72px;
+    }
+
+    .is-booking :is(.header, .footer) {
+        display: none;
+    }
+
+    .days {
+        position: static;
+    }
+}
+
+@keyframes sheet-up {
+    from {
+        translate: 0 100%;
+    }
+}

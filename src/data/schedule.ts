@@ -83,6 +83,35 @@ export function takenSeats(session: Session): Set<SeatId> {
     return taken;
 }
 
+/** Лучшие свободные места рядом: ближе к середине пятого ряда. Пусто, если столько мест подряд нет. */
+export function bestSeats(isBusy: (seat: SeatId) => boolean, count: number): SeatId[] {
+    let best: SeatId[] = [];
+    let bestScore = Infinity;
+    for (let row = 1; row <= REGULAR_ROWS; row++) {
+        for (let start = 1; start + count - 1 <= ROW_SEATS; start++) {
+            const middle = start + (count - 1) / 2;
+            const score = Math.abs(row - 5) * 2 + Math.abs(middle - (ROW_SEATS + 1) / 2);
+            if (score >= bestScore) continue;
+            const seats = Array.from({ length: count }, (_, i) => seatId(row, start + i));
+            if (seats.some(isBusy)) continue;
+            best = seats;
+            bestScore = score;
+        }
+    }
+    return best;
+}
+
+/** «4–6, 9» из номеров по порядку. */
+export function ranges(numbers: number[]): string {
+    const groups: [number, number][] = [];
+    for (const number of [...numbers].sort((a, b) => a - b)) {
+        const last = groups.at(-1);
+        if (last && number === last[1] + 1) last[1] = number;
+        else groups.push([number, number]);
+    }
+    return groups.map(([from, to]) => (from === to ? from : `${from}–${to}`)).join(', ');
+}
+
 export const PRICES = { regular: 5, vip: 10, tuesday: 3, morning: 4 };
 
 export function priceOf(session: Pick<Session, 'day' | 'time'>, vip = false) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FILMS } from '../src/data/films.ts';
-import { DAYS_AHEAD, ROWS, TOTAL_SEATS, hasStarted, parseSeat, playbillDays, priceOf, seatsIn, sessionById, sessionsOf, takenSeats } from '../src/data/schedule.ts';
+import { DAYS_AHEAD, ROWS, TOTAL_SEATS, bestSeats, hasStarted, parseSeat, playbillDays, priceOf, ranges, seatsIn, sessionById, sessionsOf, takenSeats } from '../src/data/schedule.ts';
 import { cartTotal } from '../src/data/snacks.ts';
 import { code39 } from '../src/lib/code39.ts';
 import { addDays, cinemaNow, toMinutes } from '../src/lib/time.ts';
@@ -72,4 +72,17 @@ test('the barcode has five bars per sign', () => {
     const { bars, width } = code39('T-7K2');
     assert.equal(bars.length, 7 * 5);
     assert.equal(width, 7 * 16 - 1);
+});
+
+test('the best seats are together, free and close to the middle', () => {
+    assert.deepEqual(bestSeats(() => false, 2), ['5-11', '5-12']);
+    assert.deepEqual(bestSeats(id => id.startsWith('5-'), 1), ['4-11']);
+    assert.deepEqual(bestSeats(() => true, 1), []);
+    assert.deepEqual(bestSeats(id => Number(id.split('-')[1]) % 3 === 0, 3), []);
+});
+
+test('seat numbers are written as ranges', () => {
+    assert.equal(ranges([6, 4, 5, 9]), '4–6, 9');
+    assert.equal(ranges([12]), '12');
+    assert.equal(ranges([]), '');
 });

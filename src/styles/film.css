@@ -1,127 +1,58 @@
-.hero {
+.film-page__screen {
     position: relative;
-    display: grid;
-    place-items: center;
-    height: clamp(280px, 42vw, 560px);
-    overflow: hidden;
-    background: #000;
-    cursor: pointer;
+    z-index: -1;
+    width: min(100%, 1060px);
+    margin: 0 auto;
 }
 
-.hero > img,
-.hero > video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: blur(7px) brightness(0.62);
-    scale: 1.05;
-    transition:
-        filter 0.6s,
-        scale 0.6s var(--ease);
+.film-page__screen .screen {
+    --turn: -12deg;
+    aspect-ratio: 1280 / 500;
 }
 
-.hero h1 {
-    position: relative;
-    max-width: 14em;
-    padding: 0 20px;
-    font-size: clamp(2.25rem, 7.4vw, 6.5rem);
-    font-stretch: 118%;
-    font-weight: 850;
-    letter-spacing: -0.02em;
-    line-height: 1;
+.film-page h1 {
+    font-size: clamp(2.5rem, 8vw, 6.4rem);
+    letter-spacing: -0.06em;
+    line-height: 0.95;
     text-align: center;
-    text-wrap: balance;
-    transition: opacity 0.5s;
 }
 
-.hero.is-clear > img,
-.hero.is-clear > video {
-    filter: none;
-    scale: 1;
-}
-
-.hero.is-clear h1 {
-    opacity: 0;
-}
-
-@media (hover: hover) {
-    .hero:hover > img,
-    .hero:hover > video {
-        filter: none;
-        scale: 1;
-    }
-
-    .hero:hover h1 {
-        opacity: 0;
-    }
-}
-
-.about-film {
+.film-page__about {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 24px 48px;
-    padding: 24px 0 16px;
+    gap: 22px;
+    padding: 10px 0;
 }
 
-.about-film h2 {
-    font-size: clamp(1.9rem, 3.6vw, 3rem);
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    line-height: 1.1;
-    text-wrap: balance;
-}
-
-.age {
-    display: inline-block;
-    padding: 0 10px;
-    border: 2px solid;
-    border-radius: 10px;
-    font-size: 1.25rem;
-    letter-spacing: 0;
-    line-height: 1.7;
-    vertical-align: middle;
-}
-
-.facts {
-    display: grid;
-    gap: 16px;
-    margin: 24px 0 28px;
-    font-size: 1.125rem;
-}
-
-.facts__pair {
+.film-page__facts {
     display: flex;
-    flex-wrap: wrap;
-    gap: 16px 48px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 22px;
+    padding: 26px 34px;
+    background: var(--paper);
+    mask:
+        radial-gradient(circle 11px at 0 50%, #0000 97%, #000),
+        radial-gradient(circle 11px at 100% 50%, #0000 97%, #000);
+    mask-composite: intersect;
 }
 
-.facts dt {
-    color: #bdb6b4;
-    font-size: 1rem;
-}
-
-.facts dd {
-    font-weight: 600;
-}
-
-.facts dd .icon {
-    vertical-align: -0.15em;
+.film-page__facts .facts {
+    gap: 14px 30px;
 }
 
 .photos {
     display: grid;
     grid-template-rows: 1fr 1fr;
     grid-template-columns: 1.55fr 1fr;
-    gap: 16px;
-    min-height: 340px;
+    gap: 10px;
+    min-height: 320px;
 }
 
 .photos div {
     position: relative;
     overflow: hidden;
-    border-radius: var(--radius);
 }
 
 .photos div:first-child {
@@ -137,41 +68,34 @@
 
 .sessions {
     display: grid;
-    gap: 14px;
+    gap: 9px;
 }
 
 .session {
     display: grid;
-    grid-template-columns: 130px minmax(0, 1fr) auto;
+    grid-template-columns: 120px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 24px;
-    padding: 16px 20px 16px 26px;
+    gap: 10px 24px;
+    min-height: 92px;
+    padding: 14px 24px 14px 30px;
+    background: var(--paper);
+    mask:
+        radial-gradient(circle 9px at 0 50%, #0000 97%, #000),
+        radial-gradient(circle 9px at 100% 50%, #0000 97%, #000);
+    mask-composite: intersect;
 }
 
-.session__time b {
-    display: block;
-    font-size: 2.125rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.05;
+.session__time {
+    font-family: var(--mono);
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.06em;
+    line-height: 1;
 }
 
-.session dl {
+.session .facts {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px 20px;
-}
-
-.session dt {
-    color: var(--grey);
-}
-
-.session dd {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 1.125rem;
-    font-weight: 700;
+    grid-template-columns: 1fr 1.1fr 0.9fr 0.9fr;
 }
 
 .session .button {
@@ -180,55 +104,74 @@
 
 /* Кольцо показывает, сколько мест ещё свободно */
 .ring {
-    width: 24px;
-    height: 24px;
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    margin-right: 7px;
     border-radius: 50%;
-    background: conic-gradient(rgb(189 147 112) calc(var(--free) * 1turn), #ebe4de 0);
-    mask: radial-gradient(circle, #0000 6.5px, #000 7px);
+    background: conic-gradient(var(--floor) calc(var(--free) * 1turn), #dcdcd5 0);
+    vertical-align: -0.2em;
+    mask: radial-gradient(circle, #0000 5px, #000 5.5px);
 }
 
-.session.is-over {
-    background: #d8d4d2;
+@media (max-width: 1000px) {
+    .session {
+        grid-template-columns: 96px minmax(0, 1fr) auto;
+        padding-inline: 22px 16px;
+    }
+
+    .session .facts {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 18px;
+    }
+
+    .session__time {
+        font-size: 1.7rem;
+    }
 }
 
-.session__over {
-    color: #55504e;
-}
+@media (max-width: 760px) {
+    .film-page__screen {
+        width: auto;
+        margin-inline: calc(-1 * var(--gutter) + 6px);
+    }
 
-@media (max-width: 900px) {
-    .about-film {
+    .film-page__screen .screen {
+        aspect-ratio: 16 / 8.2;
+    }
+
+    .film-page__about {
         grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding: 4px 0;
+    }
+
+    .film-page__facts {
+        padding: 20px 22px;
+    }
+
+    .film-page__facts .button {
+        width: 100%;
     }
 
     .photos {
-        min-height: clamp(230px, 50vw, 380px);
-    }
-
-    .session dl {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 640px) {
-    .photos {
-        gap: 10px;
+        gap: 8px;
+        min-height: 52vw;
     }
 
     .session {
         grid-template-columns: minmax(0, 1fr) auto;
-        gap: 14px 16px;
-        padding: 16px;
-    }
-
-    .session dl {
-        grid-row: 2;
-        grid-column: 1 / -1;
+        gap: 8px 14px;
+        padding: 14px 14px 14px 20px;
     }
 
     .session__time {
-        display: flex;
-        align-items: baseline;
-        flex-wrap: wrap;
-        gap: 0 12px;
+        font-size: 1.9rem;
+    }
+
+    .session .facts {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        grid-template-columns: 1fr 1.15fr;
     }
 }
