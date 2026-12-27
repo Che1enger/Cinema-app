@@ -184,6 +184,8 @@ p.empty {
     height: 80px;
     padding: 0 max(clamp(12px, 4vw, 40px), (100% - 1304px) / 2);
     background: var(--bar);
+    /* пока грузится шрифт, запасной шире и на узком экране вылез бы за край */
+    overflow-x: clip;
 }
 
 .logo {
