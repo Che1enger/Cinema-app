@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { PointerEvent, ReactNode } from 'react';
 
 interface Props {
     children?: ReactNode;
@@ -6,6 +6,12 @@ interface Props {
     side?: number;
     /** Насколько далеко: 0 — первый ряд, 1 — последний. */
     far?: number;
+}
+
+/** Экран поворачивается вслед за курсором: будто пересаживаетесь вдоль ряда. */
+export function turnScreen(event: PointerEvent<HTMLElement>) {
+    if (event.pointerType !== 'mouse') return;
+    event.currentTarget.querySelector<HTMLElement>('.sale, .screen')?.style.setProperty('--side', ((event.clientX / innerWidth) * 2 - 1).toFixed(2));
 }
 
 /** Экран зала. Поворачивается к зрителю и освещает пол под собой. */

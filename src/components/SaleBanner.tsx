@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { PRICES, playbillDays } from '../data/schedule.ts';
 import { addDays, isTuesday } from '../lib/time.ts';
@@ -21,16 +21,26 @@ export function SaleBanner() {
     const [current, setCurrent] = useState(0);
     const [paused, setPaused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
     const [held, setHeld] = useState(false);
+    const [seen, setSeen] = useState(true);
+    const banner = useRef<HTMLElement>(null);
+
+    // Прокрутили мимо — лента и смена слайдов стоят.
+    useEffect(() => {
+        const observer = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting));
+        observer.observe(banner.current!);
+        return () => observer.disconnect();
+    }, []);
 
     useEffect(() => {
-        if (paused || held) return;
+        if (paused || held || !seen) return;
         const timer = setTimeout(() => setCurrent((current + 1) % slides.length), SLIDE_TIME);
         return () => clearTimeout(timer);
-    }, [current, paused, held, slides.length]);
+    }, [current, paused, held, seen, slides.length]);
 
     return (
         <section
-            className={paused ? 'sale is-paused' : 'sale'}
+            ref={banner}
+            className={paused || !seen ? 'sale is-paused' : 'sale'}
             aria-label="Offers"
             onPointerEnter={event => event.pointerType === 'mouse' && setHeld(true)}
             onPointerLeave={() => setHeld(false)}
@@ -40,11 +50,7 @@ export function SaleBanner() {
             <div className="sale__screen">
                 {slides.map(({ color, title, text, to, action }, i) => (
                     <div key={color} className={`sale__slide sale__slide--${color}`} inert={i !== current}>
-                        <div className="tape" aria-hidden="true">
-                            {Array.from({ length: 23 }, (_, row) => (
-                                <p key={row}>{'SALE/'.repeat(48)}</p>
-                            ))}
-                        </div>
+                        <div className="tape" />
                         <div className="sale__card">
                             <h2>{title}</h2>
                             <p>{text}</p>

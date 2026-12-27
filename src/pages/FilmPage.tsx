@@ -1,9 +1,8 @@
-import type { PointerEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Days } from '../components/Days.tsx';
 import { Facts } from '../components/Facts.tsx';
 import { Icon } from '../components/Icon.tsx';
-import { Screen } from '../components/Screen.tsx';
+import { Screen, turnScreen } from '../components/Screen.tsx';
 import { FilmMedia, TrailerButton } from '../components/Trailer.tsx';
 import { filmById } from '../data/films.ts';
 import { TOTAL_SEATS, hasStarted, playbillDays, priceOf, sessionsOf, takenSeats } from '../data/schedule.ts';
@@ -31,10 +30,6 @@ function SessionRow({ session }: { session: Session }) {
             </Link>
         </li>
     );
-}
-
-function turnScreen(event: PointerEvent<HTMLElement>) {
-    if (event.pointerType === 'mouse') event.currentTarget.style.setProperty('--side', String((event.clientX / innerWidth) * 2 - 1));
 }
 
 export function FilmPage() {

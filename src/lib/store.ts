@@ -25,7 +25,9 @@ const listeners = new Set<() => void>();
 
 function read(): State {
     try {
-        return { ...empty, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+        // Начос раньше были одного размера.
+        const saved = (localStorage.getItem(KEY) ?? '{}').replaceAll('"nachos/"', '"nachos/M"');
+        return { ...empty, ...JSON.parse(saved) };
     } catch {
         return empty;
     }

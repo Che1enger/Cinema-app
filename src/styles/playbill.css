@@ -34,53 +34,45 @@
 }
 
 .sale__slide--sun {
+    --tape: url('../assets/tape-sun.svg');
     --back: var(--sun);
     --text: #121212;
 }
 
 .sale__slide--vip {
+    --tape: url('../assets/tape-vip.svg');
     --back: var(--vip);
     --text: #fff;
 }
 
 .sale__slide--paper {
+    --tape: url('../assets/tape-paper.svg');
     --back: #fff;
     --text: var(--floor);
 }
 
+/* Плитка ленты: две строки, 140.3 × 90. Едет один слой, сдвиг ровно на плитку не виден. */
 .tape {
     position: absolute;
     z-index: -1;
     top: 50%;
     left: 50%;
-    font-size: 46px;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 0.98;
+    width: 1500px;
+    height: 1080px;
+    background: var(--tape);
     rotate: -32deg;
     translate: -50% -50%;
-    user-select: none;
+    animation: tape 14s linear infinite;
 }
 
-/* В строке 48 раз SALE/, сдвиг на четверть длины не виден */
-.tape p {
-    width: max-content;
-    white-space: nowrap;
-    animation: tape 160s linear infinite;
-}
-
-.tape p:nth-child(even) {
-    margin-left: -2.2em;
-}
-
-.is-paused .tape p,
-.sale__slide[inert] .tape p {
+.is-paused .tape,
+.sale__slide[inert] .tape {
     animation-play-state: paused;
 }
 
 @keyframes tape {
     to {
-        transform: translateX(-25%);
+        transform: translateX(-140.3px);
     }
 }
 
@@ -399,7 +391,8 @@
     }
 
     .tape {
-        font-size: 38px;
+        width: 760px;
+        height: 640px;
     }
 
     .days {

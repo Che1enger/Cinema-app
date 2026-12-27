@@ -104,6 +104,10 @@
 }
 
 /* Чек: рваный нижний край */
+.receipt h2 {
+    margin-bottom: 6px;
+}
+
 .receipt {
     --tooth: 14px;
     width: min(320px, 100%);

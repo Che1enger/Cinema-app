@@ -33,9 +33,9 @@ export function TrailerButton({ film }: { film: Film }) {
     );
 }
 
-/** Кадр фильма: трейлер без звука, а если его нет — рисунок. */
+/** Кадр фильма: короткий ролик без звука. Нет ролика или просили экономить — рисунок. */
 export function FilmMedia({ film }: { film: Film }) {
-    const [calm] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
-    if (!film.trailer || calm) return <img src={film.art} alt="" draggable={false} />;
-    return <video src={film.trailer} poster={film.art} autoPlay muted loop playsInline aria-hidden="true" ref={video => void (video && (video.muted = true))} />;
+    const [calm] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData);
+    if (!film.loop || calm) return <img src={film.art} alt="" draggable={false} />;
+    return <video src={film.loop} poster={film.art} autoPlay muted loop playsInline aria-hidden="true" ref={video => void (video && (video.muted = true))} />;
 }

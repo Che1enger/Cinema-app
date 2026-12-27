@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
+import popcorn from '../assets/snacks/popcorn.svg';
 
 interface Kernel {
     id: number;
@@ -23,7 +24,7 @@ function Popcorn() {
             {kernels.map(({ id, style }) => (
                 <i key={id} style={style} onAnimationEnd={() => setKernels(now => now.filter(kernel => kernel.id !== id))} />
             ))}
-            <img src="/snacks/popcorn.svg" alt="" />
+            <img src={popcorn} width="240" height="240" alt="" />
         </button>
     );
 }

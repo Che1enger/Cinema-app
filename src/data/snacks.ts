@@ -7,14 +7,14 @@ export interface Snack {
 }
 
 export const SNACKS: Snack[] = [
-    { id: 'popcorn', name: 'Popcorn', image: '/snacks/popcorn.svg', sizes: [['S', 3], ['M', 4], ['L', 5]] },
-    { id: 'caramel-popcorn', name: 'Caramel popcorn', image: '/snacks/caramel-popcorn.svg', sizes: [['M', 5], ['L', 6]] },
-    { id: 'cola', name: 'Cola', image: '/snacks/cola.svg', sizes: [['S', 2], ['M', 3], ['L', 4]] },
-    { id: 'nachos', name: 'Nachos', image: '/snacks/nachos.svg', sizes: [['', 5]] },
-    { id: 'ice-cream', name: 'Ice cream', image: '/snacks/ice-cream.svg', sizes: [['', 3]] },
-    { id: 'sundae', name: 'Sundae', image: '/snacks/sundae.svg', sizes: [['', 4]] },
-    { id: 'donut', name: 'Donut', image: '/snacks/donut.svg', sizes: [['', 2]] },
-    { id: 'popsicle', name: 'Popsicle', image: '/snacks/popsicle.svg', sizes: [['', 2]] },
+    { id: 'popcorn', name: 'Popcorn', image: new URL('../assets/snacks/popcorn.svg', import.meta.url).href, sizes: [['S', 3], ['M', 4], ['L', 5]] },
+    { id: 'caramel-popcorn', name: 'Caramel popcorn', image: new URL('../assets/snacks/caramel-popcorn.svg', import.meta.url).href, sizes: [['M', 5], ['L', 6]] },
+    { id: 'cola', name: 'Cola', image: new URL('../assets/snacks/cola.svg', import.meta.url).href, sizes: [['S', 2], ['M', 3], ['L', 4]] },
+    { id: 'nachos', name: 'Nachos', image: new URL('../assets/snacks/nachos.svg', import.meta.url).href, sizes: [['M', 5], ['L', 6]] },
+    { id: 'ice-cream', name: 'Ice cream', image: new URL('../assets/snacks/ice-cream.svg', import.meta.url).href, sizes: [['', 3]] },
+    { id: 'sundae', name: 'Sundae', image: new URL('../assets/snacks/sundae.svg', import.meta.url).href, sizes: [['', 4]] },
+    { id: 'donut', name: 'Donut', image: new URL('../assets/snacks/donut.svg', import.meta.url).href, sizes: [['', 2]] },
+    { id: 'popsicle', name: 'Popsicle', image: new URL('../assets/snacks/popsicle.svg', import.meta.url).href, sizes: [['', 2]] },
 ];
 
 /** Корзина: «popcorn/M» → сколько штук. */

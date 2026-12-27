@@ -1,9 +1,9 @@
-import type { PointerEvent } from 'react';
 import { Link, useSearchParams, useViewTransitionState } from 'react-router';
 import { Days } from '../components/Days.tsx';
 import { Facts } from '../components/Facts.tsx';
 import { Pick } from '../components/Pick.tsx';
 import { SaleBanner } from '../components/SaleBanner.tsx';
+import { turnScreen } from '../components/Screen.tsx';
 import { TrailerButton } from '../components/Trailer.tsx';
 import { FILMS, GENRES } from '../data/films.ts';
 import type { Film } from '../data/films.ts';
@@ -11,14 +11,14 @@ import { CINEMAS, hasStarted, playbillDays, priceOf, sessionsOf } from '../data/
 import type { Session } from '../data/schedule.ts';
 import { dayMonth, duration, weekdayLong } from '../lib/time.ts';
 
-function FilmCard({ film, sessions }: { film: Film; sessions: Session[] }) {
+function FilmCard({ film, sessions, first }: { film: Film; sessions: Session[]; first: boolean }) {
     const path = `/film/${film.id}?day=${sessions[0].day}`;
     const opening = useViewTransitionState(path);
     const prices = sessions.filter(session => !hasStarted(session)).map(session => priceOf(session));
     return (
         <article className="film">
             <Link to={path} viewTransition className="film__poster" tabIndex={-1} aria-hidden="true" style={{ viewTransitionName: opening ? 'poster' : undefined }}>
-                <img src={film.art} alt="" />
+                <img src={film.art} alt="" loading={first ? 'eager' : 'lazy'} />
             </Link>
             <div className="film__main">
                 <h2>
@@ -55,11 +55,6 @@ function FilmCard({ film, sessions }: { film: Film; sessions: Session[] }) {
     );
 }
 
-/** Экран поворачивается вслед за курсором: будто пересаживаетесь вдоль ряда. */
-function turnScreen(event: PointerEvent<HTMLElement>) {
-    if (event.pointerType === 'mouse') event.currentTarget.style.setProperty('--side', String((event.clientX / innerWidth) * 2 - 1));
-}
-
 export function Playbill() {
     const [params, setParams] = useSearchParams();
     const days = playbillDays();
@@ -91,8 +86,8 @@ export function Playbill() {
                 <Pick icon="pin" label="Cinema" value={cinema} all="All Tallinn" options={CINEMAS} onChange={value => change('cinema', value)} />
                 <Pick icon="filter" label="Genre" value={genre} all="All movies" options={GENRES} onChange={value => change('genre', value)} />
             </div>
-            {films.map(({ film, sessions }) => (
-                <FilmCard key={film.id} film={film} sessions={sessions} />
+            {films.map(({ film, sessions }, i) => (
+                <FilmCard key={film.id} film={film} sessions={sessions} first={!i} />
             ))}
             {!films.length && (
                 <div className="empty">

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FILMS } from '../src/data/films.ts';
 import { DAYS_AHEAD, ROWS, TOTAL_SEATS, bestSeats, hasStarted, parseSeat, playbillDays, priceOf, ranges, seatsIn, sessionById, sessionsOf, takenSeats } from '../src/data/schedule.ts';
-import { cartTotal } from '../src/data/snacks.ts';
+import { SNACKS, cartTotal } from '../src/data/snacks.ts';
 import { code39 } from '../src/lib/code39.ts';
 import { addDays, cinemaNow, toMinutes } from '../src/lib/time.ts';
 
@@ -85,4 +85,12 @@ test('seat numbers are written as ranges', () => {
     assert.equal(ranges([6, 4, 5, 9]), '4–6, 9');
     assert.equal(ranges([12]), '12');
     assert.equal(ranges([]), '');
+});
+
+test('snacks stand four in a row, and a row never mixes cards with and without sizes', () => {
+    assert.equal(SNACKS.length % 4, 0);
+    for (let i = 0; i < SNACKS.length; i += 4) {
+        const row = SNACKS.slice(i, i + 4).map(snack => snack.sizes.length > 1);
+        assert.equal(new Set(row).size, 1);
+    }
 });

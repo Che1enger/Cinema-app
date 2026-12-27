@@ -21,10 +21,12 @@ function SnackCard({ snack }: { snack: Snack }) {
     return (
         <li className="snack">
             <button type="button" className="snack__picture" aria-label={`Add ${snack.name} ${size}`} onClick={add}>
-                <img src={snack.image} alt="" />
+                <img src={snack.image} width="240" height="240" alt="" />
             </button>
-            <h2>{snack.name}</h2>
-            <b className="snack__price">{price}€</b>
+            <div className="snack__head">
+                <h2>{snack.name}</h2>
+                <b>{price}€</b>
+            </div>
             {snack.sizes.length > 1 && (
                 <div className="snack__sizes" role="group" aria-label={`${snack.name}, size`}>
                     {snack.sizes.map(([label]) => (
@@ -65,8 +67,8 @@ export function Market() {
         showToast('success', 'Snacks ordered!');
         navigate('/tickets');
     };
-    const receipt = (
-        <Receipt cart={cart}>
+    const receipt = (title?: string) => (
+        <Receipt cart={cart} title={title}>
             <button type="button" className="button" onClick={order}>
                 Order
             </button>
@@ -83,8 +85,14 @@ export function Market() {
                 ))}
             </ul>
             <aside className="market__side">
-                <h2>Your order</h2>
-                {items > 0 ? receipt : <p>Add snacks and collect them before the film. Popcorn with cola is 1€ cheaper.</p>}
+                {items > 0 ? (
+                    receipt('Your order')
+                ) : (
+                    <div className="receipt">
+                        <h2>Your order</h2>
+                        <p>Add snacks and collect them before the film. Popcorn with cola is 1€ cheaper.</p>
+                    </div>
+                )}
             </aside>
             {items > 0 && (
                 <button type="button" className="button button--sun market__bar" onClick={() => setOpen(true)}>
@@ -93,7 +101,7 @@ export function Market() {
             )}
             {open && items > 0 && (
                 <Sheet title="Your order" onClose={() => setOpen(false)}>
-                    {receipt}
+                    {receipt()}
                 </Sheet>
             )}
         </div>

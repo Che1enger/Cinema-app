@@ -42,4 +42,5 @@ createRoot(document.getElementById('root')!).render(
 );
 
 // Билеты должны открываться и без интернета, у входа в зал.
-if (import.meta.env.PROD) navigator.serviceWorker?.register('/sw.js').catch(() => {});
+// Сохраняем файлы после загрузки страницы, чтобы не отнимать у неё сеть.
+if (import.meta.env.PROD) addEventListener('load', () => navigator.serviceWorker?.register('/sw.js').catch(() => {}));

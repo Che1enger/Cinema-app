@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { ROWS, ROW_SEATS, isVip, parseSeat, seatId, seatsIn } from '../data/schedule.ts';
 import type { SeatId } from '../data/schedule.ts';
@@ -40,38 +40,101 @@ const HallMap = memo(function HallMap({ states, onJump }: { states: Map<SeatId, 
     );
 });
 
-interface Props {
+interface SeatsProps {
     states: Map<SeatId, SeatState>;
     prices: { regular: number; vip: number };
-    /** Место, к которому надо подвинуть зал. */
-    target: SeatId | null;
     onToggle: (seat: SeatId) => void;
     /** Место, вид с которого показывает экран. */
     onLook: (seat: SeatId | null) => void;
-    hint: string;
 }
 
 /**
- * Зал. На телефоне он шире экрана и едет за пальцем, а вид с середины сразу появляется на экране зала.
- * С клавиатуры по нему ходят стрелками: Tab ведёт сразу к нужному месту, а не через все 176.
+ * Кресла рисуются заново, только когда меняются сами, а не при каждом движении курсора.
+ * С клавиатуры по ним ходят стрелками: Tab ведёт сразу к нужному месту, а не через все 176.
  */
-export const Hall = memo(function Hall({ states, prices, target, onToggle, onLook, hint }: Props) {
+const Seats = memo(function Seats({ states, prices, onToggle, onLook }: SeatsProps) {
+    const hall = useRef<HTMLDivElement>(null);
+    const [current, setCurrent] = useState<SeatId>(seatId(5, 11));
+
+    const move = (event: KeyboardEvent) => {
+        const step = STEPS[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const [row, seat] = parseSeat(current);
+        const nextRow = Math.min(ROWS, Math.max(1, row + step[0]));
+        // Диван вдвое шире кресла: при переходе между ними остаёмся на той же линии.
+        const same = seatsIn(nextRow) === seatsIn(row) ? seat : Math.floor(((seat - 0.5) / seatsIn(row)) * seatsIn(nextRow)) + 1;
+        const next = seatId(nextRow, Math.min(seatsIn(nextRow), Math.max(1, same + step[1])));
+        setCurrent(next);
+        hall.current!.querySelector<HTMLElement>(`[data-seat="${next}"]`)!.focus();
+    };
+
+    return (
+        <div ref={hall} className="hall" role="group" aria-label="Seats" onKeyDown={move} onPointerLeave={event => event.pointerType === 'mouse' && onLook(null)}>
+            {rows.map(row => (
+                <div key={row} className={isVip(row) ? 'hall__row hall__row--vip' : 'hall__row'}>
+                    <span aria-hidden="true">{row}</span>
+                    {seats(row).map(seat => {
+                        const id = seatId(row, seat);
+                        const state = states.get(id);
+                        const price = isVip(row) ? prices.vip : prices.regular;
+                        const label = `Row ${row}, seat ${seat}, ${isVip(row) ? 'VIP, ' : ''}${state === 'taken' ? 'taken' : state === 'own' ? 'your ticket' : `${price}€`}`;
+                        return (
+                            <button
+                                key={id}
+                                type="button"
+                                data-seat={id}
+                                className={`key seat ${isVip(row) ? 'key--vip' : ''} ${state ? `is-${state}` : ''}`}
+                                aria-label={label}
+                                aria-pressed={state === 'chosen'}
+                                aria-disabled={state === 'taken' || state === 'own'}
+                                tabIndex={id === current ? 0 : -1}
+                                onClick={() => {
+                                    setCurrent(id);
+                                    onToggle(id);
+                                }}
+                                onPointerEnter={event => event.pointerType === 'mouse' && onLook(id)}
+                                onFocus={() => {
+                                    setCurrent(id);
+                                    onLook(id);
+                                }}
+                            />
+                        );
+                    })}
+                    <span aria-hidden="true">{row}</span>
+                </div>
+            ))}
+        </div>
+    );
+});
+
+interface Props extends SeatsProps {
+    /** Место, к которому надо подвинуть зал. */
+    target: SeatId | null;
+    hint: string;
+}
+
+/** Зал. На телефоне он шире экрана и едет за пальцем, а вид с середины сразу появляется на экране зала. */
+export function Hall({ target, hint, ...seating }: Props) {
     const box = useRef<HTMLDivElement>(null);
     const scroller = useRef<HTMLDivElement>(null);
     const swiped = useRef(false);
-    const [current, setCurrent] = useState<SeatId>(seatId(5, 11));
 
     const showWindow = () => {
         const { scrollLeft, scrollWidth, clientWidth } = scroller.current!;
         box.current!.style.setProperty('--from', String(scrollLeft / scrollWidth));
         box.current!.style.setProperty('--window', String(clientWidth / scrollWidth));
         const spare = scrollWidth - clientWidth;
-        if (swiped.current && spare > 0) onLook(seatId(5, 1 + Math.round((scrollLeft / spare) * (ROW_SEATS - 1))));
+        if (swiped.current && spare > 0) seating.onLook(seatId(5, 1 + Math.round((scrollLeft / spare) * (ROW_SEATS - 1))));
     };
     const scrollTo = (place: number, behavior: ScrollBehavior) => {
         const { scrollWidth, clientWidth } = scroller.current!;
         scroller.current!.scrollTo({ left: place * scrollWidth - clientWidth / 2, behavior });
     };
+    const jump = useCallback((place: number) => {
+        swiped.current = true;
+        scrollTo(place, 'instant');
+    }, []);
 
     // Начинаем с середины: там лучшие места.
     useEffect(() => {
@@ -87,68 +150,15 @@ export const Hall = memo(function Hall({ states, prices, target, onToggle, onLoo
         scrollTo((seat - 0.5) / seatsIn(row), 'smooth');
     }, [target]);
 
-    const move = (event: KeyboardEvent) => {
-        const step = STEPS[event.key];
-        if (!step) return;
-        event.preventDefault();
-        const [row, seat] = parseSeat(current);
-        const nextRow = Math.min(ROWS, Math.max(1, row + step[0]));
-        // Диван вдвое шире кресла: при переходе между ними остаёмся на той же линии.
-        const same = seatsIn(nextRow) === seatsIn(row) ? seat : Math.floor(((seat - 0.5) / seatsIn(row)) * seatsIn(nextRow)) + 1;
-        const next = seatId(nextRow, Math.min(seatsIn(nextRow), Math.max(1, same + step[1])));
-        setCurrent(next);
-        scroller.current!.querySelector<HTMLElement>(`[data-seat="${next}"]`)!.focus();
-    };
-
     return (
         <div ref={box} className="hall-box">
             <div className="hall-box__head">
                 <p>{hint}</p>
-                <HallMap
-                    states={states}
-                    onJump={place => {
-                        swiped.current = true;
-                        scrollTo(place, 'instant');
-                    }}
-                />
+                <HallMap states={seating.states} onJump={jump} />
             </div>
             <div ref={scroller} className="hall-scroll" onScroll={showWindow} onTouchMove={() => (swiped.current = true)}>
-                <div className="hall" role="group" aria-label="Seats" onKeyDown={move} onPointerLeave={event => event.pointerType === 'mouse' && onLook(null)}>
-                    {rows.map(row => (
-                        <div key={row} className={isVip(row) ? 'hall__row hall__row--vip' : 'hall__row'}>
-                            <span aria-hidden="true">{row}</span>
-                            {seats(row).map(seat => {
-                                const id = seatId(row, seat);
-                                const state = states.get(id);
-                                const price = isVip(row) ? prices.vip : prices.regular;
-                                const label = `Row ${row}, seat ${seat}, ${isVip(row) ? 'VIP, ' : ''}${state === 'taken' ? 'taken' : state === 'own' ? 'your ticket' : `${price}€`}`;
-                                return (
-                                    <button
-                                        key={id}
-                                        type="button"
-                                        data-seat={id}
-                                        className={`key seat ${isVip(row) ? 'key--vip' : ''} ${state ? `is-${state}` : ''}`}
-                                        aria-label={label}
-                                        aria-pressed={state === 'chosen'}
-                                        aria-disabled={state === 'taken' || state === 'own'}
-                                        tabIndex={id === current ? 0 : -1}
-                                        onClick={() => {
-                                            setCurrent(id);
-                                            onToggle(id);
-                                        }}
-                                        onPointerEnter={event => event.pointerType === 'mouse' && onLook(id)}
-                                        onFocus={() => {
-                                            setCurrent(id);
-                                            onLook(id);
-                                        }}
-                                    />
-                                );
-                            })}
-                            <span aria-hidden="true">{row}</span>
-                        </div>
-                    ))}
-                </div>
+                <Seats {...seating} />
             </div>
         </div>
     );
-});
+}

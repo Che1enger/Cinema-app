@@ -32,8 +32,9 @@ React, TypeScript, React Router and Vite, without a UI library.
 - The schedule and taken seats are generated from the film, day and time, so they are the same for everyone and need no server. See `src/data/schedule.ts`.
 - Days and times are counted in Tallinn, wherever the visitor is. Sessions that have started cannot be bought.
 - The hall works from the keyboard: Tab goes to a seat, arrows move between seats, Space chooses one.
-- `public/sw.js` keeps the pages, posters and fonts for offline use. Trailers are not saved.
-- The posters are vector illustrations drawn for this project.
+- `src/sw.js` keeps the pages, pictures and fonts for offline use. The build gives it the list of files, see `vite.config.ts`.
+- The screen plays a short silent clip. The full trailer is loaded only when someone opens it.
+- The posters and snacks are vector illustrations drawn for this project.
 
 ## Run it
 
