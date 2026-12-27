@@ -1,11 +1,38 @@
-Hello, this is a small movie theater website project that was created using React. There are 5 pages: Playbill, Film, Ticket, Market, About.
+# Cinema
 
-Playbill:
-![image](https://github.com/Che1enger/Cinema-app/assets/128822478/60c305ab-e06f-4f06-9a9d-3dbcbb53520e)
-Film:
-![image](https://github.com/Che1enger/Cinema-app/assets/128822478/3e42a10d-c86e-4dbf-8260-edc4ed5495cf)
-![image](https://github.com/Che1enger/Cinema-app/assets/128822478/679b36ee-829a-4e18-ab83-8fbea5eeafd5)
-Ticket:
-![image](https://github.com/Che1enger/Cinema-app/assets/128822478/d42c6c17-6964-4be8-b874-729de643e19b)
-Market:
-![image](https://github.com/Che1enger/Cinema-app/assets/128822478/f2c480b8-689d-4235-9c3b-3b4e80526eff)
+A cinema website: choose a film, take a seat, see the view from it and buy a ticket.
+
+![Choosing seats: the screen turns to show the view from the chosen seat](docs/seats.jpg)
+
+## Pages
+
+- **Playbill:** films for the next 14 days, with filters by cinema and genre. Every time leads straight to the seats.
+- **Film:** the trailer behind the title, details, photos and sessions with free seats, language and subtitles.
+- **Ticket:** seven rows of armchairs and two rows of VIP sofas. The screen turns to show the view from each seat, the ticket fills itself in, and its stub tears off when you buy. Up to six seats at once.
+- **Market:** snacks in several sizes and an order you collect by barcode. Popcorn with cola is 1€ cheaper.
+- **My tickets:** everything you bought, with Code 39 barcodes. A ticket can be returned.
+- **About us:** tap the popcorn.
+
+![The playbill with the SALE banner and film cards](docs/playbill.jpg)
+
+This is a demo: nothing is charged, and tickets are kept only in your browser.
+
+## How it works
+
+React, TypeScript, React Router and Vite, without a UI library.
+
+- The schedule and taken seats are generated from the film, day and time, so they are the same for everyone and need no server. See `src/data/schedule.ts`.
+- Days and times are counted in Tallinn, wherever the visitor is. Sessions that have started cannot be bought.
+- The hall works from the keyboard: Tab goes to a seat, arrows move between seats, Space chooses one.
+- The posters are vector illustrations drawn for this project.
+
+## Run it
+
+You need Node.js 22.18 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+`npm test` checks the schedule, seats, prices and barcodes. `npm run build` checks the types and builds the site into `dist`.

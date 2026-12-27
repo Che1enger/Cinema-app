@@ -1,0 +1,234 @@
+.hero {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: clamp(280px, 42vw, 560px);
+    overflow: hidden;
+    background: #000;
+    cursor: pointer;
+}
+
+.hero > img,
+.hero > video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(7px) brightness(0.62);
+    scale: 1.05;
+    transition:
+        filter 0.6s,
+        scale 0.6s var(--ease);
+}
+
+.hero h1 {
+    position: relative;
+    max-width: 14em;
+    padding: 0 20px;
+    font-size: clamp(2.25rem, 7.4vw, 6.5rem);
+    font-stretch: 118%;
+    font-weight: 850;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-align: center;
+    text-wrap: balance;
+    transition: opacity 0.5s;
+}
+
+.hero.is-clear > img,
+.hero.is-clear > video {
+    filter: none;
+    scale: 1;
+}
+
+.hero.is-clear h1 {
+    opacity: 0;
+}
+
+@media (hover: hover) {
+    .hero:hover > img,
+    .hero:hover > video {
+        filter: none;
+        scale: 1;
+    }
+
+    .hero:hover h1 {
+        opacity: 0;
+    }
+}
+
+.about-film {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px 48px;
+    padding: 24px 0 16px;
+}
+
+.about-film h2 {
+    font-size: clamp(1.9rem, 3.6vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    text-wrap: balance;
+}
+
+.age {
+    display: inline-block;
+    padding: 0 10px;
+    border: 2px solid;
+    border-radius: 10px;
+    font-size: 1.25rem;
+    letter-spacing: 0;
+    line-height: 1.7;
+    vertical-align: middle;
+}
+
+.facts {
+    display: grid;
+    gap: 16px;
+    margin: 24px 0 28px;
+    font-size: 1.125rem;
+}
+
+.facts__pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+}
+
+.facts dt {
+    color: #bdb6b4;
+    font-size: 1rem;
+}
+
+.facts dd {
+    font-weight: 600;
+}
+
+.facts dd .icon {
+    vertical-align: -0.15em;
+}
+
+.photos {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 16px;
+    min-height: 340px;
+}
+
+.photos div {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius);
+}
+
+.photos div:first-child {
+    grid-row: 1 / 3;
+}
+
+.photos img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.sessions {
+    display: grid;
+    gap: 14px;
+}
+
+.session {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 20px 16px 26px;
+}
+
+.session__time b {
+    display: block;
+    font-size: 2.125rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+}
+
+.session dl {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px 20px;
+}
+
+.session dt {
+    color: var(--grey);
+}
+
+.session dd {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.session .button {
+    min-width: 128px;
+}
+
+/* Кольцо показывает, сколько мест ещё свободно */
+.ring {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: conic-gradient(rgb(189 147 112) calc(var(--free) * 1turn), #ebe4de 0);
+    mask: radial-gradient(circle, #0000 6.5px, #000 7px);
+}
+
+.session.is-over {
+    background: #d8d4d2;
+}
+
+.session__over {
+    color: #55504e;
+}
+
+@media (max-width: 900px) {
+    .about-film {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .photos {
+        min-height: clamp(230px, 50vw, 380px);
+    }
+
+    .session dl {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .photos {
+        gap: 10px;
+    }
+
+    .session {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 14px 16px;
+        padding: 16px;
+    }
+
+    .session dl {
+        grid-row: 2;
+        grid-column: 1 / -1;
+    }
+
+    .session__time {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0 12px;
+    }
+}

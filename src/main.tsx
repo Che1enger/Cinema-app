@@ -1,0 +1,40 @@
+import '@fontsource-variable/archivo/wdth.css';
+import './styles/base.css';
+import './styles/playbill.css';
+import './styles/film.css';
+import './styles/ticket.css';
+import './styles/booking.css';
+import './styles/market.css';
+
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { RouterProvider, createBrowserRouter } from 'react-router';
+import { Layout } from './components/Layout.tsx';
+import { About } from './pages/About.tsx';
+import { Booking } from './pages/Booking.tsx';
+import { FilmPage } from './pages/FilmPage.tsx';
+import { Market } from './pages/Market.tsx';
+import { NotFound } from './pages/NotFound.tsx';
+import { Playbill } from './pages/Playbill.tsx';
+import { Tickets } from './pages/Tickets.tsx';
+
+const router = createBrowserRouter([
+    {
+        element: <Layout />,
+        children: [
+            { path: '/', element: <Playbill /> },
+            { path: '/film/:film', element: <FilmPage /> },
+            { path: '/ticket/:session', element: <Booking /> },
+            { path: '/market', element: <Market /> },
+            { path: '/tickets', element: <Tickets /> },
+            { path: '/about', element: <About /> },
+            { path: '*', element: <NotFound /> },
+        ],
+    },
+]);
+
+createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+        <RouterProvider router={router} />
+    </StrictMode>,
+);
